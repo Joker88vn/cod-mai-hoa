@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15100c">
+<title>Mai Hoa Dịch Số</title>
+<style>
+:root{
+  --ink:#15100c; --ink2:#1f1712; --card:#261d16; --line:#3a2d22;
+  --gold:#d4ab57; --gold2:#f0d491; --red:#c2412f; --jade:#5fa38a;
+  --text:#efe4d2; --mute:#a89780; --paper:#f5ead6;
+  --serif:"Noto Serif","Source Serif 4",Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--ink);color:var(--text);font-family:var(--serif);}
+body{min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom));
+  background:radial-gradient(ellipse at 50% -10%,#3a2516 0%,transparent 55%),var(--ink);}
+header{padding:calc(18px + env(safe-area-inset-top)) 20px 8px;text-align:center}
+header .seal{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border:2px solid var(--red);
+  color:var(--red);font-size:22px;border-radius:6px;transform:rotate(-4deg);margin-bottom:6px;font-weight:700}
+header h1{margin:0;font-size:24px;letter-spacing:3px;color:var(--gold2);font-weight:700}
+header .sub{color:var(--mute);font-size:13px;margin-top:4px;letter-spacing:1px}
+.clock{margin:12px auto 0;max-width:520px;font-size:13px;color:var(--mute);line-height:1.6}
+.clock b{color:var(--gold)}
+main{max-width:560px;margin:0 auto;padding:8px 14px}
+.card{background:linear-gradient(180deg,var(--card),var(--ink2));border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;
+  box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.card h2{margin:0 0 12px;font-size:16px;color:var(--gold);letter-spacing:1px;display:flex;align-items:center;gap:8px}
+.card h2:before{content:"";width:4px;height:16px;background:var(--red);border-radius:2px}
+.methods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mbtn{background:var(--ink);border:1px solid var(--line);color:var(--text);padding:11px 4px;border-radius:12px;font-family:var(--serif);font-size:13.5px}
+.mbtn.on{border-color:var(--gold);color:var(--gold2);background:#2e2217;box-shadow:inset 0 0 0 1px var(--gold)}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
+input,textarea{width:100%;background:var(--ink);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:12px;font-family:var(--serif);font-size:16px}
+input:focus,textarea:focus{outline:none;border-color:var(--gold)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.hint{font-size:12.5px;color:var(--mute);margin-top:8px;line-height:1.55}
+.go{margin-top:16px;width:100%;padding:15px;border:none;border-radius:14px;font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:2px;
+  color:#2a1a0c;background:linear-gradient(180deg,var(--gold2),var(--gold));box-shadow:0 4px 14px rgba(212,171,87,.3)}
+.go:active{transform:scale(.98)}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13.5px;color:var(--mute)}
+.chk input{width:auto}
+/* hexagrams */
+.hexrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.hex{padding:8px 2px}
+.hex .tt{font-size:12px;color:var(--mute);letter-spacing:1px}
+.lines{display:flex;flex-direction:column-reverse;gap:7px;margin:10px auto;width:74px}
+.ln{height:9px;display:flex;justify-content:space-between;position:relative}
+.ln i{display:block;height:9px;background:var(--gold2);border-radius:2px}
+.ln.yang i{width:100%}
+.ln.yin i{width:42%}
+.ln.mv i{background:var(--red)}
+.ln.mv:after{content:"";position:absolute;right:-14px;top:1px;width:7px;height:7px;border-radius:50%;background:var(--red)}
+.ln.sep{margin-bottom:5px}
+.hex .nm{font-size:14px;color:var(--gold2);font-weight:700;line-height:1.3;min-height:36px}
+.hex .tg{font-size:11.5px;color:var(--mute);margin-top:4px;line-height:1.5}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:8px;margin:1px}
+.tag.the{background:rgba(95,163,138,.18);color:#8fd1b7;border:1px solid rgba(95,163,138,.4)}
+.tag.dung{background:rgba(194,65,47,.16);color:#f08c7b;border:1px solid rgba(194,65,47,.4)}
+.verdict{text-align:center;padding:14px;border-radius:14px;margin-bottom:12px;border:1px solid var(--line)}
+.verdict .v{font-size:26px;font-weight:700;letter-spacing:4px}
+.verdict .s{font-size:12.5px;color:var(--mute);margin-top:4px}
+.v.g2{color:#7fe0b8}.v.g1{color:#9fd8a0}.v.g0{color:var(--gold2)}.v.b1{color:#f0a070}.v.b2{color:#ff7a66}
+.ana p{margin:8px 0;font-size:14.5px;line-height:1.65}
+.ana .k{color:var(--gold)}
+.good{color:#8fd1b7}.bad{color:#f08c7b}.neu{color:var(--gold2)}
+.mean{font-size:14.5px;line-height:1.7}
+.mean .qn{color:var(--gold2);font-weight:700}
+.q{font-style:italic;color:var(--mute);font-size:13.5px;margin-bottom:8px}
+.meta{font-size:12.5px;color:var(--mute);line-height:1.6;text-align:center;margin-top:6px}
+/* history & list */
+.hitem{display:flex;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+.hitem:last-child{border-bottom:none}
+.hitem .b{flex:1;min-width:0}
+.hitem .t1{color:var(--gold2);font-size:15px}
+.hitem .t2{color:var(--mute);font-size:12.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.del{background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:6px 10px;font-family:var(--serif)}
+.mini{display:flex;flex-direction:column-reverse;gap:3px;width:30px;flex:none}
+.mini .ln{height:4px;gap:0}.mini .ln i{height:4px}.mini .ln.mv:after{display:none}.mini .ln.sep{margin-bottom:2px}
+.grid64{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.g64{background:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;gap:10px;align-items:center;text-align:left;color:var(--text);font-family:var(--serif)}
+.g64 .n{font-size:13px;color:var(--gold2);line-height:1.3}
+.g64 .no{font-size:11px;color:var(--mute)}
+.empty{color:var(--mute);text-align:center;padding:24px 0;font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(21,16,12,.96);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(8px)}
+nav button{flex:1;background:none;border:none;color:var(--mute);padding:10px 0 12px;font-family:var(--serif);font-size:12.5px}
+nav button .ic{display:block;font-size:20px;margin-bottom:2px}
+nav button.on{color:var(--gold2)}
+.page{display:none}.page.on{display:block}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-end;z-index:9}
+.modal.on{display:flex}
+.sheet{background:var(--ink2);border-top:1px solid var(--gold);border-radius:18px 18px 0 0;width:100%;max-height:85vh;overflow:auto;padding:20px 18px calc(24px + env(safe-area-inset-bottom))}
+.sheet .close{float:right;background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:6px 12px;font-family:var(--serif)}
+.tri{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tri div{background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12.5px;line-height:1.55;color:var(--mute)}
+.tri b{color:var(--gold2);font-size:14px}
+.fade{animation:fd .5s ease}
+@keyframes fd{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="seal">梅</div>
+  <h1>MAI HOA DỊCH SỐ</h1>
+  <div class="sub">Thiệu Khang Tiết · Tâm Dịch</div>
+  <div class="clock" id="clock"></div>
+</header>
+
+<main>
+<!-- LẬP QUẺ -->
+<section class="page on" id="p-lap">
+  <div class="card">
+    <h2>Cách lập quẻ</h2>
+    <div class="methods" id="methods">
+      <button class="mbtn on" data-m="time">Theo giờ</button>
+      <button class="mbtn" data-m="two">Hai số</button>
+      <button class="mbtn" data-m="three">Ba số</button>
+      <button class="mbtn" data-m="word">Theo chữ</button>
+      <button class="mbtn" data-m="pick">Chọn ngày giờ</button>
+      <button class="mbtn" data-m="rand">Gieo ngẫu nhiên</button>
+    </div>
+
+    <label>Việc cần hỏi (không bắt buộc)</label>
+    <input id="ask" placeholder="VD: Ký hợp đồng thiết kế tuần này có thuận?">
+
+    <div id="f-time"><div class="hint">Lấy năm, tháng, ngày âm lịch và giờ hiện tại. Thượng quái = (Năm + Tháng + Ngày) mod 8, Hạ quái = (Năm + Tháng + Ngày + Giờ) mod 8, Hào động = tổng mod 6.</div></div>
+
+    <div id="f-two" hidden>
+      <div class="row"><div><label>Số thứ nhất</label><input id="n1" type="number" inputmode="numeric" placeholder="VD: 5"></div>
+      <div><label>Số thứ hai</label><input id="n2" type="number" inputmode="numeric" placeholder="VD: 8"></div></div>
+      <div class="hint">Số 1 → Thượng quái, số 2 → Hạ quái (chia 8 lấy dư). Hào động = (số 1 + số 2 + giờ) mod 6.</div>
+    </div>
+
+    <div id="f-three" hidden>
+      <div class="row"><div><label>Số 1</label><input id="t1" type="number" inputmode="numeric"></div>
+      <div><label>Số 2</label><input id="t2" type="number" inputmode="numeric"></div>
+      <div><label>Số 3</label><input id="t3" type="number" inputmode="numeric"></div></div>
+      <div class="hint">Số 1 → Thượng quái, số 2 → Hạ quái (mod 8). Hào động = (số 1 + số 2 + số 3) mod 6.</div>
+    </div>
+
+    <div id="f-word" hidden>
+      <label>Câu chữ / tên</label>
+      <input id="w" placeholder="VD: Thiết kế biệt thự Nha Trang">
+      <div class="hint">Chia số chữ (từ) làm hai nửa, nửa trên ít hơn nếu lẻ. Đếm số chữ cái mỗi nửa → Thượng / Hạ quái. Hào động = (tổng chữ cái + giờ) mod 6.</div>
+    </div>
+
+    <div id="f-pick" hidden>
+      <div class="row"><div><label>Ngày (dương lịch)</label><input id="pd" type="date"></div>
+      <div><label>Giờ</label><input id="pt" type="time"></div></div>
+      <div class="hint">Lập quẻ theo giờ cho một thời điểm bất kỳ (lúc sự việc xảy ra, lúc nhận tin…).</div>
+    </div>
+
+    <div id="f-rand" hidden><div class="hint">Tĩnh tâm, nghĩ về việc cần hỏi rồi bấm Lập quẻ. App sinh 2 số ngẫu nhiên làm Thượng/Hạ quái, hào động tính theo giờ.</div></div>
+
+    <label class="chk" id="addHourWrap" hidden><input type="checkbox" id="addHour" checked> Cộng số giờ vào hào động</label>
+
+    <div id="err" class="hint bad" hidden style="text-align:center;font-size:14px"></div>
+    <button class="go" id="go">☯ LẬP QUẺ</button>
+  </div>
+
+  <div id="result"></div>
+</section>
+
+<!-- LỊCH SỬ -->
+<section class="page" id="p-ls">
+  <div class="card"><h2>Lịch sử quẻ</h2><div id="hist"></div></div>
+</section>
+
+<!-- 64 QUẺ -->
+<section class="page" id="p-64">
+  <div class="card"><h2>Bát quái · Vạn vật loại tượng</h2><div class="tri" id="tri"></div></div>
+  <div class="card"><h2>64 quẻ Kinh Dịch</h2><div class="grid64" id="g64"></div></div>
+</section>
+</main>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<nav>
+  <button class="on" data-p="p-lap"><span class="ic">☯</span>Lập quẻ</button>
+  <button data-p="p-ls"><span class="ic">☷</span>Lịch sử</button>
+  <button data-p="p-64"><span class="ic">☰</span>64 quẻ</button>
+</nav>
+
+<script>
+"use strict";
+/* ============ ÂM LỊCH (thuật toán Hồ Ngọc Đức, múi giờ +7) ============ */
+const INT=Math.floor, PI=Math.PI, TZ=7;
+function jdFromDate(dd,mm,yy){const a=INT((14-mm)/12),y=yy+4800-a,m=mm+12*a-3;
+  let jd=dd+INT((153*m+2)/5)+365*y+INT(y/4)-INT(y/100)+INT(y/400)-32045;
+  if(jd<2299161) jd=dd+INT((153*m+2)/5)+365*y+INT(y/4)-32083; return jd;}
+function newMoon(k){const T=k/1236.85,T2=T*T,T3=T2*T,dr=PI/180;
+  let Jd1=2415020.75933+29.53058868*k+0.0001178*T2-0.000000155*T3;
+  Jd1+=0.00033*Math.sin((166.56+132.87*T-0.009173*T2)*dr);
+  const M=359.2242+29.10535608*k-0.0000333*T2-0.00000347*T3;
+  const Mpr=306.0253+385.81691806*k+0.0107306*T2+0.00001236*T3;
+  const F=21.2964+390.67050646*k-0.0016528*T2-0.00000239*T3;
+  let C1=(0.1734-0.000393*T)*Math.sin(M*dr)+0.0021*Math.sin(2*dr*M);
+  C1-=0.4068*Math.sin(Mpr*dr)-0.0161*Math.sin(dr*2*Mpr); C1-=0.0004*Math.sin(dr*3*Mpr);
+  C1+=0.0104*Math.sin(dr*2*F)-0.0051*Math.sin(dr*(M+Mpr));
+  C1-=0.0074*Math.sin(dr*(M-Mpr))+0.0004*Math.sin(dr*(2*F+M));
+  C1-=0.0004*Math.sin(dr*(2*F-M))-0.0006*Math.sin(dr*(2*F+Mpr));
+  C1+=0.0010*Math.sin(dr*(2*F-Mpr))+0.0005*Math.sin(dr*(2*Mpr+M));
+  const dt=T<-11?0.001+0.000839*T+0.0002261*T2-0.00000845*T3-0.000000081*T*T3:-0.000278+0.000265*T+0.000262*T2;
+  return INT(Jd1+C1-dt+0.5+TZ/24);}
+function sunLong(jdn){const T=(jdn-2451545.5-TZ/24)/36525,T2=T*T,dr=PI/180;
+  const M=357.52910+35999.05030*T-0.0001559*T2-0.00000048*T*T2;
+  const L0=280.46645+36000.76983*T+0.0003032*T2;
+  let DL=(1.914600-0.004817*T-0.000014*T2)*Math.sin(dr*M);
+  DL+=(0.019993-0.000101*T)*Math.sin(dr*2*M)+0.000290*Math.sin(dr*3*M);
+  let L=(L0+DL)*dr; L=L-PI*2*INT(L/(PI*2)); return INT(L/PI*6);}
+function month11(yy){const off=jdFromDate(31,12,yy)-2415021,k=INT(off/29.530588853);
+  let nm=newMoon(k); if(sunLong(nm)>=9) nm=newMoon(k-1); return nm;}
+function leapOffset(a11){const k=INT((a11-2415021.076998695)/29.530588853+0.5);let last,i=1,arc=sunLong(newMoon(k+i));
+  do{last=arc;i++;arc=sunLong(newMoon(k+i));}while(arc!==last&&i<14);return i-1;}
+function solar2lunar(dd,mm,yy){const day=jdFromDate(dd,mm,yy),k=INT((day-2415021.076998695)/29.530588853);
+  let ms=newMoon(k+1); if(ms>day) ms=newMoon(k);
+  let a11=month11(yy),b11=a11,ly;
+  if(a11>=ms){ly=yy;a11=month11(yy-1);}else{ly=yy+1;b11=month11(yy+1);}
+  const ld=day-ms+1,diff=INT((ms-a11)/29);let leap=0,lm=diff+11;
+  if(b11-a11>365){const lo=leapOffset(a11);if(diff>=lo){lm=diff+10;if(diff===lo)leap=1;}}
+  if(lm>12)lm-=12; if(lm>=11&&diff<4)ly-=1; return {d:ld,m:lm,y:ly,leap};}
+
+const CAN=["Giáp","Ất","Bính","Đinh","Mậu","Kỷ","Canh","Tân","Nhâm","Quý"];
+const CHI=["Tý","Sửu","Dần","Mão","Thìn","Tỵ","Ngọ","Mùi","Thân","Dậu","Tuất","Hợi"];
+const yearChiNum=y=>((y-4)%12+12)%12+1;              // Tý=1 … Hợi=12
+const hourChiNum=h=>INT((h+1)/2)%12+1;               // 23h-1h = Tý = 1
+const canChiYear=y=>CAN[((y-4)%10+10)%10]+" "+CHI[yearChiNum(y)-1];
+
+/* ============ BÁT QUÁI ============ */
+// lines: [hào dưới, giữa, trên], 1 = dương
+const TRI={
+ 1:{n:"Càn",s:"☰",tg:"Thiên",h:"Kim",l:[1,1,1],tuong:"Trời, cha, vua, người lãnh đạo; đầu; Tây Bắc; màu trắng, vàng kim; tính cương kiện, mạnh mẽ."},
+ 2:{n:"Đoài",s:"☱",tg:"Trạch",h:"Kim",l:[1,1,0],tuong:"Đầm, thiếu nữ, ca sĩ; miệng, lưỡi; chính Tây; màu trắng; vui vẻ, lời nói, ăn uống, khẩu thiệt."},
+ 3:{n:"Ly",s:"☲",tg:"Hỏa",h:"Hỏa",l:[1,0,1],tuong:"Lửa, trung nữ, văn nhân; mắt, tim; chính Nam; màu đỏ; sáng sủa, văn thư, giấy tờ, danh tiếng."},
+ 4:{n:"Chấn",s:"☳",tg:"Lôi",h:"Mộc",l:[1,0,0],tuong:"Sấm, trưởng nam; chân, gan; chính Đông; màu xanh; động, khởi sự, xe cộ, tiếng vang."},
+ 5:{n:"Tốn",s:"☴",tg:"Phong",h:"Mộc",l:[0,1,1],tuong:"Gió, trưởng nữ, thương nhân; đùi, hơi thở; Đông Nam; màu xanh lục; thâm nhập, buôn bán, tin tức."},
+ 6:{n:"Khảm",s:"☵",tg:"Thủy",h:"Thủy",l:[0,1,0],tuong:"Nước, trung nam; tai, thận, máu; chính Bắc; màu đen; hiểm trở, mưu trí, lo âu, trộm cắp."},
+ 7:{n:"Cấn",s:"☶",tg:"Sơn",h:"Thổ",l:[0,0,1],tuong:"Núi, thiếu nam; tay, lưng; Đông Bắc; màu vàng nâu; dừng lại, tĩnh, nhà cửa, đất đai."},
+ 8:{n:"Khôn",s:"☷",tg:"Địa",h:"Thổ",l:[0,0,0],tuong:"Đất, mẹ, quần chúng; bụng, tỳ vị; Tây Nam; màu vàng, đen; nhu thuận, bao dung, ruộng vườn."}
+};
+const triFromLines=l=>+Object.keys(TRI).find(k=>TRI[k].l.join("")===l.join(""));
+
+/* ============ 64 QUẺ (thượng, hạ, tên, cát/hung, ý nghĩa) ============ */
+// mức: 2 đại cát, 1 cát, 0 bình, -1 hung, -2 đại hung
+const H64=[
+[1,1,1,"Thuần Càn",2,"Trời cương kiện, vận hành không nghỉ. Thời thịnh, có uy, việc lớn thành nếu giữ chính đạo và không kiêu ngạo."],
+[2,8,8,"Thuần Khôn",1,"Đất nhu thuận, dung chứa vạn vật. Nên theo người đi trước, làm phụ tá, bền bỉ thì được lợi; tự làm chủ thì lạc hướng."],
+[3,6,4,"Thủy Lôi Truân",-1,"Gian nan lúc khởi đầu, như mầm non đội đất. Chưa nên tiến mạnh, cần tìm người giúp, gây dựng nền móng."],
+[4,7,6,"Sơn Thủy Mông",0,"Mờ mịt, non nớt, cần học hỏi. Hỏi người hiểu biết, đừng hỏi đi hỏi lại; việc còn chưa rõ."],
+[5,6,1,"Thủy Thiên Nhu",1,"Chờ đợi đúng thời. Có hiểm phía trước nhưng kiên nhẫn, giữ lòng tin thì sau sẽ thông."],
+[6,1,6,"Thiên Thủy Tụng",-1,"Tranh chấp, kiện tụng. Nên hòa giải giữa chừng, theo đến cùng thì xấu; không nên làm việc lớn."],
+[7,8,6,"Địa Thủy Sư",0,"Quân đội, đông người. Cần người cầm đầu chính trực, kỷ luật nghiêm thì thắng; việc vất vả, có tranh đấu."],
+[8,6,8,"Thủy Địa Tỷ",1,"Thân cận, gắn bó, hợp tác. Nên chọn người đáng tin mà theo sớm, chậm chân thì lỡ."],
+[9,5,1,"Phong Thiên Tiểu Súc",0,"Tích nhỏ, bị ngăn nhẹ. Mây dày mà chưa mưa; việc chậm, nên tích lũy dần, chưa đến lúc lớn."],
+[10,1,2,"Thiên Trạch Lý",0,"Dẫm theo, như đi sau đuôi hổ. Giữ lễ, cẩn trọng từng bước thì không bị hại."],
+[11,8,1,"Địa Thiên Thái",2,"Trời đất giao hòa, thông suốt, hanh thông. Trên dưới đồng lòng, mọi việc thuận lợi."],
+[12,1,8,"Thiên Địa Bĩ",-2,"Bế tắc, trên dưới không thông. Kẻ tiểu nhân lấn lướt; nên ẩn nhẫn, giữ mình chờ thời."],
+[13,1,3,"Thiên Hỏa Đồng Nhân",1,"Cùng người, đồng lòng. Hợp tác rộng rãi, công khai, vì việc chung thì thành."],
+[14,3,1,"Hỏa Thiên Đại Hữu",2,"Có lớn, giàu có, sáng rực giữa trời. Vận thịnh, của cải và danh vọng đều tốt."],
+[15,8,7,"Địa Sơn Khiêm",2,"Khiêm tốn. Núi cao mà ở dưới đất; nhún nhường thì được người mến, việc gì cũng có kết quả tốt."],
+[16,4,8,"Lôi Địa Dự",1,"Vui vẻ, hưởng ứng, chuẩn bị trước. Lợi lập nghiệp, khởi sự, nhưng chớ say mê hưởng lạc."],
+[17,2,4,"Trạch Lôi Tùy",1,"Theo, thuận theo thời. Biết theo đúng người đúng việc thì tốt; giữ chính đạo."],
+[18,7,5,"Sơn Phong Cổ",-1,"Đổ nát, sự hư hỏng tích lâu. Phải sửa chữa, chấn chỉnh việc cũ; dám làm thì cuối cùng tốt."],
+[19,8,2,"Địa Trạch Lâm",1,"Đến gần, lớn dần, thời đang lên. Tốt nhưng phải phòng đến tháng thứ tám có biến."],
+[20,5,8,"Phong Địa Quan",0,"Quan sát, xem xét, làm gương. Nên nhìn kỹ rồi mới làm; lợi học hỏi, tu dưỡng."],
+[21,3,4,"Hỏa Lôi Phệ Hạp",0,"Cắn hợp, có vật chắn giữa phải cắn vỡ. Lợi kiện tụng, xử lý dứt điểm; có trở ngại phải trừ bỏ."],
+[22,7,3,"Sơn Hỏa Bí",0,"Trang sức, vẻ đẹp bề ngoài. Việc nhỏ thì được, việc lớn cần thực chất."],
+[23,7,8,"Sơn Địa Bác",-2,"Bóc lột, sụp đổ dần từ dưới. Không nên tiến hành việc gì, giữ yên chờ thời."],
+[24,8,4,"Địa Lôi Phục",1,"Trở lại, khôi phục. Dương khí mới sinh, việc cũ trở lại, bạn bè đến; đi rồi về."],
+[25,1,4,"Thiên Lôi Vô Vọng",0,"Không càn bậy. Giữ chân thành thì tốt; mưu lợi bất chính hoặc hành động liều sẽ gặp tai bất ngờ."],
+[26,7,1,"Sơn Thiên Đại Súc",1,"Tích chứa lớn. Lợi bền giữ, học tập, nuôi dưỡng nhân tài; nên ra làm việc lớn."],
+[27,7,4,"Sơn Lôi Di",0,"Nuôi dưỡng, ăn uống, lời nói. Cẩn thận miệng ăn và lời nói; nuôi đúng cách thì tốt."],
+[28,2,5,"Trạch Phong Đại Quá",-1,"Quá lớn, cột kèo cong võng. Gánh nặng quá sức, cần hành động khác thường để cứu vãn."],
+[29,6,6,"Thuần Khảm",-1,"Hiểm hãm trùng trùng. Giữ lòng thành, kiên định, học theo nước chảy thì vượt qua được."],
+[30,3,3,"Thuần Ly",1,"Sáng sủa, nương tựa. Bám vào chỗ chính đáng, nhu thuận thì tốt; lợi văn thư, danh tiếng."],
+[31,2,7,"Trạch Sơn Hàm",1,"Cảm ứng, rung động. Lợi tình cảm, hôn nhân, hợp tác; lấy lòng thành mà cảm người."],
+[32,4,5,"Lôi Phong Hằng",1,"Bền lâu, giữ đạo thường. Kiên trì một hướng thì tốt, thay đổi thất thường thì hỏng."],
+[33,1,7,"Thiên Sơn Độn",-1,"Lui ẩn, tránh đi. Tiểu nhân đang lên, nên lui để bảo toàn; việc nhỏ còn được."],
+[34,4,1,"Lôi Thiên Đại Tráng",1,"Mạnh lớn, khí thế. Có sức nhưng phải giữ chính, đừng cậy mạnh mà húc càn."],
+[35,3,8,"Hỏa Địa Tấn",2,"Tiến lên, mặt trời mọc trên đất. Được trọng dụng, thăng tiến, tiếng tốt lan xa."],
+[36,8,3,"Địa Hỏa Minh Di",-1,"Ánh sáng bị che, người hiền bị hại. Nên giấu tài, nhẫn nại trong gian khó."],
+[37,5,3,"Phong Hỏa Gia Nhân",1,"Người nhà, gia đạo. Lợi việc trong nhà, nội bộ; mỗi người đúng vị trí thì yên."],
+[38,3,2,"Hỏa Trạch Khuê",-1,"Chống trái, chia lìa, bất đồng. Việc nhỏ còn được; việc lớn khó thành vì không đồng lòng."],
+[39,6,7,"Thủy Sơn Kiển",-1,"Khó khăn, què quặt, trước núi sau nước. Nên dừng, tự xét mình, tìm người giúp."],
+[40,4,6,"Lôi Thủy Giải",1,"Cởi bỏ, giải tán. Khó khăn được tháo gỡ; nên làm nhanh, tha thứ lỗi cũ."],
+[41,7,2,"Sơn Trạch Tổn",0,"Giảm bớt, hao tổn. Bớt dưới thêm trên; có lòng thành thì tổn trước ích sau."],
+[42,5,4,"Phong Lôi Ích",2,"Tăng thêm, có ích. Lợi tiến hành việc lớn, vượt sông lớn; thấy điều tốt thì theo."],
+[43,2,1,"Trạch Thiên Quải",0,"Quyết đoán, dứt khoát. Phải loại bỏ tiểu nhân, nhưng công khai và có chuẩn bị, đừng dùng bạo."],
+[44,1,5,"Thiên Phong Cấu",-1,"Gặp gỡ bất ngờ, âm mới sinh. Cẩn thận người mới đến, đừng vội gắn bó."],
+[45,2,8,"Trạch Địa Tụy",1,"Tụ họp, đông vui. Lợi hội họp, gặp người tài, cầu tài; cần phòng biến bất ngờ."],
+[46,8,5,"Địa Phong Thăng",2,"Đi lên từng bước như cây mọc. Thăng tiến, gặp người giúp; nên đi về phía Nam."],
+[47,2,6,"Trạch Thủy Khốn",-2,"Khốn cùng, đầm cạn nước. Lời nói không ai tin; nên giữ chí, nhẫn nại chờ qua."],
+[48,6,5,"Thủy Phong Tỉnh",0,"Cái giếng, nuôi người không cạn. Giữ nền nếp cũ, bồi đắp gốc rễ; đừng bỏ dở nửa chừng."],
+[49,2,3,"Trạch Hỏa Cách",1,"Thay đổi, cải cách. Đúng thời thì đổi mới được lòng người; hối hận tiêu tan."],
+[50,3,5,"Hỏa Phong Đỉnh",2,"Cái vạc, đổi mới và ổn định. Được trọng dụng, đại cát, nuôi người hiền."],
+[51,4,4,"Thuần Chấn",0,"Sấm động, kinh sợ. Có tin chấn động nhưng giữ bình tĩnh thì sau cười nói; tiếng to mà ít hại."],
+[52,7,7,"Thuần Cấn",0,"Dừng lại, núi chồng núi. Biết dừng đúng lúc, giữ yên thì không lỗi; không nên tiến."],
+[53,5,7,"Phong Sơn Tiệm",1,"Tiến dần, từ từ. Lợi hôn nhân, việc theo thứ tự; nóng vội thì hỏng."],
+[54,4,2,"Lôi Trạch Quy Muội",-1,"Em gái về nhà chồng, việc không đúng thứ tự. Tiến hành thì xấu, không có lợi."],
+[55,4,3,"Lôi Hỏa Phong",1,"Thịnh lớn, sung mãn như mặt trời đứng bóng. Tốt nhưng thịnh cực thì suy, nên lo trước."],
+[56,3,7,"Hỏa Sơn Lữ",0,"Lữ khách, xa nhà. Việc nhỏ thì được, nên khiêm tốn, giữ mình nơi đất lạ."],
+[57,5,5,"Thuần Tốn",0,"Gió, thuận theo, thâm nhập. Việc nhỏ hanh thông; nên theo người lớn, hành động mềm mỏng."],
+[58,2,2,"Thuần Đoài",1,"Vui vẻ, đẹp lòng. Lợi giao tiếp, buôn bán, lời nói; vui mà giữ chính."],
+[59,5,6,"Phong Thủy Hoán",0,"Ly tán, tan rã rồi gom lại. Lợi vượt sông, đi xa; cần tập hợp lòng người."],
+[60,6,2,"Thủy Trạch Tiết",0,"Tiết chế, giới hạn. Biết điều độ thì tốt, khắt khe quá thì khổ."],
+[61,5,2,"Phong Trạch Trung Phu",1,"Lòng tin bên trong, thành thật. Có thành tín thì cảm được cả người khó; lợi vượt sông lớn."],
+[62,4,7,"Lôi Sơn Tiểu Quá",0,"Hơi quá, việc nhỏ được, việc lớn không. Nên ở thấp, đừng lên cao."],
+[63,6,3,"Thủy Hỏa Ký Tế",0,"Đã xong, đã qua sông. Đầu tốt cuối loạn; việc thành rồi phải giữ gìn, đề phòng."],
+[64,3,6,"Hỏa Thủy Vị Tế",0,"Chưa xong, chưa qua sông. Việc chưa thành, còn hy vọng; cẩn thận đến bước cuối."]
+];
+const HEX={}; H64.forEach(h=>HEX[h[1]+"-"+h[2]]={no:h[0],up:h[1],lo:h[2],name:h[3],lv:h[4],mean:h[5]});
+const getHex=(up,lo)=>HEX[up+"-"+lo];
+
+const HAO_POS=["Hào Sơ (1): khởi đầu, việc mới manh nha, người ở dưới.",
+"Hào Nhị (2): ở giữa hạ quái, nội bộ, người thừa hành, gia đình.",
+"Hào Tam (3): cuối hạ quái, chỗ chuyển tiếp, dễ gặp nguy, cần thận trọng.",
+"Hào Tứ (4): đầu thượng quái, gần người trên, giai đoạn bước ra ngoài.",
+"Hào Ngũ (5): vị trí tôn quý, người làm chủ, thời điểm then chốt.",
+"Hào Thượng (6): cuối cùng, việc đã đến đỉnh, cực thì biến."];
+
+/* ============ NGŨ HÀNH ============ */
+const SINH={Mộc:"Hỏa",Hỏa:"Thổ",Thổ:"Kim",Kim:"Thủy",Thủy:"Mộc"};
+const KHAC={Mộc:"Thổ",Thổ:"Thủy",Thủy:"Hỏa",Hỏa:"Kim",Kim:"Mộc"};
+function rel(the,x){ // quan hệ của x đối với Thể
+  if(the===x) return {k:"ty",t:"Tỷ hòa",sc:1,c:"good",d:"cùng hành với Thể, được trợ giúp, việc thuận"};
+  if(SINH[x]===the) return {k:"sinh",t:"sinh Thể",sc:2,c:"good",d:"có người giúp, có lợi, được tiến ích"};
+  if(KHAC[the]===x) return {k:"thekhac",t:"bị Thể khắc",sc:1,c:"good",d:"mình chế ngự được việc, có thành nhưng phải bỏ công"};
+  if(SINH[the]===x) return {k:"thesinh",t:"được Thể sinh",sc:-1,c:"bad",d:"mình hao tổn, mất của, tốn sức"};
+  return {k:"khac",t:"khắc Thể",sc:-2,c:"bad",d:"bất lợi, có trở ngại, bị tổn hại"};
+}
+function seasonOf(m){return [0,"Mộc","Mộc","Thổ","Hỏa","Hỏa","Thổ","Kim","Kim","Thổ","Thủy","Thủy","Thổ"][m];}
+function vuongSuy(the,season){
+  if(the===season) return {t:"Vượng",sc:1,c:"good"};
+  if(SINH[season]===the) return {t:"Tướng",sc:1,c:"good"};
+  if(SINH[the]===season) return {t:"Hưu",sc:0,c:"neu"};
+  if(KHAC[the]===season) return {t:"Tù",sc:-1,c:"bad"};
+  return {t:"Tử",sc:-1,c:"bad"};
+}
+const mod=(n,m)=>{const r=((n%m)+m)%m;return r===0?m:r;};
+
+/* ============ LẬP QUẺ ============ */
+function timeInfo(dt){
+  const lu=solar2lunar(dt.getDate(),dt.getMonth()+1,dt.getFullYear());
+  const h=dt.getHours();
+  return {lu,yc:yearChiNum(lu.y),hc:hourChiNum(h),dt};
+}
+function build(up,lo,mv,info,method,detail,ask){
+  const lines=[...TRI[lo].l,...TRI[up].l];
+  const hoLo=triFromLines([lines[1],lines[2],lines[3]]);
+  const hoUp=triFromLines([lines[2],lines[3],lines[4]]);
+  const bl=lines.slice(); bl[mv-1]=1-bl[mv-1];
+  const bLo=triFromLines(bl.slice(0,3)), bUp=triFromLines(bl.slice(3));
+  return {up,lo,mv,hoUp,hoLo,bUp,bLo,method,detail,ask:ask||"",
+    t:info.dt.getTime(),lu:info.lu,id:Date.now()+"" + Math.random().toString(36).slice(2,6)};
+}
+function analyse(q){
+  const dungUp=q.mv>3;
+  const theT=dungUp?q.lo:q.up, dungT=dungUp?q.up:q.lo;
+  const the=TRI[theT].h;
+  const season=seasonOf(q.lu.m), vs=vuongSuy(the,season);
+  const rD=rel(the,TRI[dungT].h);
+  const rH1=rel(the,TRI[q.hoUp].h), rH2=rel(the,TRI[q.hoLo].h);
+  const bT=dungUp?q.bUp:q.bLo, rB=rel(the,TRI[bT].h);
+  let score=rD.sc*2+(rH1.sc+rH2.sc)*0.5+rB.sc*1.5+vs.sc;
+  let v,cls;
+  if(score>=4){v="ĐẠI CÁT";cls="g2";}else if(score>=1.5){v="CÁT";cls="g1";}
+  else if(score>-1.5){v="BÌNH HÒA";cls="g0";}else if(score>-4){v="HUNG";cls="b1";}else{v="ĐẠI HUNG";cls="b2";}
+  return {dungUp,theT,dungT,the,season,vs,rD,rH1,rH2,bT,rB,score,v,cls};
+}
+
+/* ============ GIAO DIỆN ============ */
+const $=id=>document.getElementById(id);
+let method="time";
+function linesHTML(up,lo,mv,cls){
+  const L=[...TRI[lo].l,...TRI[up].l];
+  return `<div class="${cls||"lines"}">`+L.map((b,i)=>`<div class="ln ${b?"yang":"yin"}${mv===i+1?" mv":""}${i===2?" sep":""}">${b?"<i></i>":"<i></i><i></i>"}</div>`).join("")+"</div>";
+}
+function hexBox(title,up,lo,mv,a,role){
+  const h=getHex(up,lo);
+  const lab=t=>{ if(!a||role!=="chu") return ""; return t===a.theT?'<span class="tag the">Thể</span>':'<span class="tag dung">Dụng</span>'; };
+  return `<div class="hex"><div class="tt">${title}</div>${linesHTML(up,lo,mv)}
+  <div class="nm">${h.name}</div>
+  <div class="tg">${TRI[up].s} ${TRI[up].n} · ${TRI[up].h} ${lab(up)}<br>${TRI[lo].s} ${TRI[lo].n} · ${TRI[lo].h} ${lab(lo)}</div></div>`;
+}
+function fmtDate(q){const d=new Date(q.t);
+  const p=n=>String(n).padStart(2,"0");
+  return `${p(d.getHours())}:${p(d.getMinutes())} ${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} · Âm lịch ${q.lu.d}/${q.lu.m}${q.lu.leap?" (nhuận)":""} năm ${canChiYear(q.lu.y)} · giờ ${CHI[hourChiNum(d.getHours())-1]}`;}
+
+function render(q,save){
+  const a=analyse(q);
+  const chu=getHex(q.up,q.lo), bien=getHex(q.bUp,q.bLo), ho=getHex(q.hoUp,q.hoLo);
+  const T=TRI[a.theT],D=TRI[a.dungT];
+  const lvTxt=["Đại hung","Hung","Bình","Cát","Đại cát"];
+  $("result").innerHTML=`<div class="fade">
+  <div class="card">
+    ${q.ask?`<div class="q">“${esc(q.ask)}”</div>`:""}
+    <div class="hexrow">
+      ${hexBox("QUẺ CHỦ",q.up,q.lo,q.mv,a,"chu")}
+      ${hexBox("QUẺ HỖ",q.hoUp,q.hoLo,0)}
+      ${hexBox("QUẺ BIẾN",q.bUp,q.bLo,0)}
+    </div>
+    <div class="meta">${fmtDate(q)}<br>${q.detail} · Động hào ${q.mv}</div>
+  </div>
+  <div class="card ana">
+    <h2>Luận Thể – Dụng</h2>
+    <div class="verdict"><div class="v ${a.cls}">${a.v}</div><div class="s">Điểm tổng hợp ${a.score>0?"+":""}${a.score.toFixed(1)}</div></div>
+    <p><span class="k">Thể</span> là quẻ ${T.s} <b>${T.n}</b> (${T.h}), quẻ không có hào động, tượng trưng cho bản thân người hỏi.
+       <span class="k">Dụng</span> là quẻ ${D.s} <b>${D.n}</b> (${D.h}), chứa hào động, tượng trưng cho sự việc.</p>
+    <p><span class="k">Thời lệnh:</span> tháng ${q.lu.m} âm lịch thuộc ${a.season}, Thể ${a.the} ở thế <b class="${a.vs.c}">${a.vs.t}</b>${a.vs.sc>0?" (có sức, gặp việc dễ chống đỡ)":a.vs.sc<0?" (yếu, nên thận trọng)":" (bình thường)"}.</p>
+    <p><span class="k">Dụng ${D.h}</span> <b class="${a.rD.c}">${a.rD.t}</b>: ${a.rD.d}. <i>(Diễn biến chính)</i></p>
+    <p><span class="k">Hỗ quái</span> ${TRI[q.hoUp].n} (${TRI[q.hoUp].h}) <b class="${a.rH1.c}">${a.rH1.t}</b>, ${TRI[q.hoLo].n} (${TRI[q.hoLo].h}) <b class="${a.rH2.c}">${a.rH2.t}</b>. <i>(Quá trình, giai đoạn giữa)</i></p>
+    <p><span class="k">Biến quái</span> ${TRI[a.bT].n} (${TRI[a.bT].h}) <b class="${a.rB.c}">${a.rB.t}</b>: ${a.rB.d}. <i>(Kết cục)</i></p>
+    <p><span class="k">Động hào:</span> ${HAO_POS[q.mv-1]}</p>
+  </div>
+  <div class="card mean">
+    <h2>Ý nghĩa quẻ</h2>
+    <p><span class="qn">Chủ: ${chu.name}</span> (#${chu.no}, ${lvTxt[chu.lv+2]}). ${chu.mean}</p>
+    <p><span class="qn">Hỗ: ${ho.name}</span> (#${ho.no}). ${ho.mean}</p>
+    <p><span class="qn">Biến: ${bien.name}</span> (#${bien.no}, ${lvTxt[bien.lv+2]}). ${bien.mean}</p>
+    <p class="hint">Tượng Dụng (${D.n}): ${D.tuong}</p>
+  </div></div>`;
+  if(save){const h=loadH();h.unshift(q);saveH(h.slice(0,200));}
+  setTimeout(()=>$("result").scrollIntoView({behavior:"smooth"}),50);
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+/* ============ LƯU TRỮ ============ */
+let memH=[];
+function loadH(){try{return JSON.parse(localStorage.getItem("maihoa_hist")||"[]");}catch(e){return memH;}}
+function saveH(h){memH=h;try{localStorage.setItem("maihoa_hist",JSON.stringify(h));}catch(e){}}
+
+/* ============ XỬ LÝ NHẬP ============ */
+function toast(m){const el=$("err");el.textContent=m;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3500);}
+function cast(){
+  const ask=$("ask").value.trim(), addH=$("addHour").checked;
+  let info=timeInfo(new Date()), up,lo,mv,detail;
+  const num=id=>{const v=parseInt($(id).value,10);return isNaN(v)||v<=0?null:v;};
+  if(method==="time"||method==="pick"){
+    if(method==="pick"){
+      if(!$("pd").value){toast("Anh chọn ngày trước nhé.");return;}
+      const [y,m,d]=$("pd").value.split("-").map(Number);const [hh,mi]=($("pt").value||"12:00").split(":").map(Number);
+      info=timeInfo(new Date(y,m-1,d,hh,mi));
+    }
+    const s=info.yc+info.lu.m+info.lu.d;
+    up=mod(s,8);lo=mod(s+info.hc,8);mv=mod(s+info.hc,6);
+    detail=`Năm ${CHI[info.yc-1]}(${info.yc}) + tháng ${info.lu.m} + ngày ${info.lu.d} + giờ ${CHI[info.hc-1]}(${info.hc})`;
+  }else if(method==="two"){
+    const a=num("n1"),b=num("n2"); if(!a||!b){toast("Anh nhập đủ 2 số dương nhé.");return;}
+    up=mod(a,8);lo=mod(b,8);mv=mod(a+b+(addH?info.hc:0),6);
+    detail=`Số ${a} / ${b}${addH?` + giờ ${CHI[info.hc-1]}(${info.hc})`:""}`;
+  }else if(method==="three"){
+    const a=num("t1"),b=num("t2"),c=num("t3"); if(!a||!b||!c){toast("Anh nhập đủ 3 số dương nhé.");return;}
+    up=mod(a,8);lo=mod(b,8);mv=mod(a+b+c,6); detail=`Số ${a} / ${b} / ${c}`;
+  }else if(method==="word"){
+    const words=$("w").value.trim().split(/\s+/).filter(Boolean);
+    if(words.length<1){toast("Anh nhập câu chữ nhé.");return;}
+    const cnt=w=>w.replace(/[^\p{L}\p{N}]/gu,"").length;
+    let a,b;
+    if(words.length===1){const c=cnt(words[0]);a=Math.floor(c/2);b=c-a;if(a===0)a=c;}
+    else{const half=Math.floor(words.length/2);a=words.slice(0,half).reduce((s,w)=>s+cnt(w),0);b=words.slice(half).reduce((s,w)=>s+cnt(w),0);}
+    up=mod(a,8);lo=mod(b,8);mv=mod(a+b+(addH?info.hc:0),6);
+    detail=`Chữ: trên ${a} / dưới ${b} chữ cái${addH?` + giờ ${CHI[info.hc-1]}`:""}`;
+  }else{
+    const r=()=>1+Math.floor(Math.random()*64);const a=r(),b=r();
+    up=mod(a,8);lo=mod(b,8);mv=mod(a+b+info.hc,6);detail=`Ngẫu nhiên ${a} / ${b} + giờ ${CHI[info.hc-1]}`;
+  }
+  render(build(up,lo,mv,info,method,detail,ask),true);
+}
+
+/* ============ TRANG KHÁC ============ */
+function renderHist(){
+  const h=loadH();
+  if(!h.length){$("hist").innerHTML='<div class="empty">Chưa có quẻ nào. Lập quẻ đầu tiên nhé anh.</div>';return;}
+  $("hist").innerHTML=h.map((q,i)=>{const a=analyse(q),c=getHex(q.up,q.lo),b=getHex(q.bUp,q.bLo);
+    return `<div class="hitem" data-i="${i}">${linesHTML(q.up,q.lo,q.mv,"mini")}
+    <div class="b"><div class="t1">${c.name} → ${b.name}</div><div class="t2"><b class="v ${a.cls}" style="font-size:12px;letter-spacing:0">${a.v}</b> · ${new Date(q.t).toLocaleString("vi-VN")}${q.ask?" · "+esc(q.ask):""}</div></div>
+    <button class="del" data-del="${i}">Xoá</button></div>`;}).join("");
+}
+function render64(){
+  $("tri").innerHTML=[1,2,3,4,5,6,7,8].map(k=>{const t=TRI[k];return `<div><b>${t.s} ${t.n} (${t.tg})</b> · số ${k} · ${t.h}<br>${t.tuong}</div>`;}).join("");
+  $("g64").innerHTML=H64.map(h=>`<button class="g64" data-up="${h[1]}" data-lo="${h[2]}">${linesHTML(h[1],h[2],0,"mini")}<div><div class="no">#${h[0]}</div><div class="n">${h[3]}</div></div></button>`).join("");
+}
+function showHex(up,lo){
+  const h=getHex(up,lo);const lv=["Đại hung","Hung","Bình","Cát","Đại cát"][h.lv+2];
+  $("sheet").innerHTML=`<button class="close" id="cl">Đóng</button>
+  <div style="text-align:center;clear:both">${linesHTML(up,lo,0)}<div style="font-size:20px;color:var(--gold2);font-weight:700">${h.name}</div>
+  <div class="meta">Quẻ số ${h.no} · ${lv}</div></div>
+  <div class="mean" style="margin-top:12px"><p>${h.mean}</p>
+  <p><b>Thượng:</b> ${TRI[up].s} ${TRI[up].n} (${TRI[up].h}) · ${TRI[up].tuong}</p>
+  <p><b>Hạ:</b> ${TRI[lo].s} ${TRI[lo].n} (${TRI[lo].h}) · ${TRI[lo].tuong}</p></div>`;
+  $("modal").classList.add("on");$("cl").onclick=()=>$("modal").classList.remove("on");
+}
+
+/* ============ SỰ KIỆN ============ */
+$("methods").onclick=e=>{const b=e.target.closest(".mbtn");if(!b)return;
+  method=b.dataset.m;document.querySelectorAll(".mbtn").forEach(x=>x.classList.toggle("on",x===b));
+  ["time","two","three","word","pick","rand"].forEach(m=>$("f-"+m).hidden=m!==method);
+  $("addHourWrap").hidden=!(method==="two"||method==="word");};
+$("go").onclick=cast;
+document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p));
+  if(b.dataset.p==="p-ls")renderHist(); window.scrollTo(0,0);};
+$("hist").onclick=e=>{
+  const d=e.target.closest("[data-del]");
+  if(d){const h=loadH();h.splice(+d.dataset.del,1);saveH(h);renderHist();return;}
+  const it=e.target.closest(".hitem");if(!it)return;const q=loadH()[+it.dataset.i];
+  document.querySelector('nav button[data-p="p-lap"]').click();render(q,false);};
+$("g64").onclick=e=>{const b=e.target.closest(".g64");if(b)showHex(+b.dataset.up,+b.dataset.lo);};
+$("modal").onclick=e=>{if(e.target.id==="modal")$("modal").classList.remove("on");};
+
+function tick(){const n=new Date(),i=timeInfo(n);
+  const p=x=>String(x).padStart(2,"0");
+  $("clock").innerHTML=`Dương lịch <b>${p(n.getDate())}/${p(n.getMonth()+1)}/${n.getFullYear()}</b> · Âm lịch <b>${i.lu.d}/${i.lu.m}${i.lu.leap?"N":""}</b> năm <b>${canChiYear(i.lu.y)}</b> · Giờ <b>${CHI[i.hc-1]}</b>`;}
+tick();setInterval(tick,30000);render64();
+(function(){const n=new Date(),p=x=>String(x).padStart(2,"0");$("pd").value=`${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}`;$("pt").value=`${p(n.getHours())}:${p(n.getMinutes())}`;})();
+</script>
+</body>
+</html>

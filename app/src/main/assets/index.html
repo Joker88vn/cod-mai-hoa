@@ -36,6 +36,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
 input,textarea{width:100%;background:var(--ink);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:12px;font-family:var(--serif);font-size:16px}
 input:focus,textarea:focus{outline:none;border-color:var(--gold)}
 .row{display:flex;gap:8px}.row>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:var(--ink);border:1px solid var(--line);color:var(--mute);padding:7px 11px;border-radius:16px;font-family:var(--serif);font-size:13px}.chip.on{border-color:var(--gold);color:var(--gold2);background:#2e2217}
 .hint{font-size:12.5px;color:var(--mute);margin-top:8px;line-height:1.55}
 .go{margin-top:16px;width:100%;padding:15px;border:none;border-radius:14px;font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:2px;
   color:#2a1a0c;background:linear-gradient(180deg,var(--gold2),var(--gold));box-shadow:0 4px 14px rgba(212,171,87,.3)}
@@ -125,6 +126,8 @@ nav button.on{color:var(--gold2)}
 
     <label>Việc cần hỏi (không bắt buộc)</label>
     <input id="ask" placeholder="VD: Ký hợp đồng thiết kế tuần này có thuận?">
+    <label>Loại việc</label>
+    <div class="chips" id="cats"></div>
 
     <div id="f-time"><div class="hint">Lấy năm, tháng, ngày âm lịch và giờ hiện tại. Thượng quái = (Năm + Tháng + Ngày) mod 8, Hạ quái = (Năm + Tháng + Ngày + Giờ) mod 8, Hào động = tổng mod 6.</div></div>
 
@@ -341,19 +344,133 @@ function vuongSuy(the,season){
 }
 const mod=(n,m)=>{const r=((n%m)+m)%m;return r===0?m:r;};
 
+/* ============ LUẬN THEO CÂU HỎI ============ */
+// Mỗi loại việc: từ khoá nhận dạng (không dấu) + lời đoán theo quan hệ Dụng → Thể
+const CATS=[
+{k:"cong",n:"Công danh",kw:["cong viec","viec lam","cong danh","thang chuc","xin viec","sep","chuc vu","du an","thiet ke","nhan viec","lam an","su nghiep","phong van","cong ty","khach hang"],
+ sinh:"Công việc có quý nhân nâng đỡ, cấp trên hoặc đối tác chủ động tạo cơ hội. Việc xin, việc nhận đều dễ thành.",
+ ty:"Công việc suôn sẻ, có đồng nghiệp, bạn bè cùng hỗ trợ. Giữ đúng nhịp hiện tại là tốt.",
+ thekhac:"Mình nắm được thế chủ động, việc thành nhưng phải tự bỏ nhiều công sức, đừng chờ người khác.",
+ thesinh:"Bỏ ra nhiều mà thu về ít, dễ bị dồn việc hoặc làm công cho người. Cân nhắc kỹ trước khi nhận thêm.",
+ khac:"Có áp lực từ cấp trên hoặc đối thủ, dễ bị gây khó, cản trở. Chưa nên đổi việc hay đề xuất lớn lúc này."},
+{k:"tai",n:"Tài lộc",kw:["tien","tai loc","loi nhuan","dau tu","co phieu","crypto","coin","trade","lai","lo","thu nhap","no ","vay","cho vay","doi no","kiem tien","luong","thuong"],
+ sinh:"Có tài lộc đến, tiền vào dễ dàng, có người mang lợi tới. Cầu tài thì được.",
+ ty:"Tài lộc bình ổn, có lời vừa phải, hợp tác chia lợi thì tốt.",
+ thekhac:"Có thể kiếm được tiền nhưng phải tự tranh thủ, chậm mà chắc, tiền về muộn hơn mong đợi.",
+ thesinh:"Hao tài, tiền ra nhiều hơn vào. Không nên đầu tư, cho vay hoặc xuống tiền lớn.",
+ khac:"Dễ mất tiền, bị lừa hoặc thua lỗ. Đứng ngoài, giữ vốn là thượng sách."},
+{k:"hd",n:"Hợp đồng, mua bán",kw:["hop dong","ky ket","mua","ban","bao gia","giao dich","dam phan","hop tac","doi tac","thuong luong","don hang","ky"],
+ sinh:"Đối tác thiện chí, giao dịch có lợi cho mình, nên chốt sớm.",
+ ty:"Hai bên ngang nhau, dễ đạt thỏa thuận cùng có lợi.",
+ thekhac:"Mình ở thế mạnh khi thương lượng, việc thành nhưng phải theo sát, đối tác hơi chậm.",
+ thesinh:"Mình phải nhượng bộ nhiều, lợi ít về mình. Xem kỹ điều khoản, đừng chiều quá.",
+ khac:"Đối tác gây sức ép hoặc có điều khoản bất lợi, dễ đổ vỡ hay thiệt. Chưa nên ký."},
+{k:"tinh",n:"Tình duyên, hôn nhân",kw:["tinh","yeu","nguoi yeu","hon nhan","cuoi","vo","chong","duyen","ban gai","ban trai","tan to","quay lai","chia tay","ket hon"],
+ sinh:"Đối phương có tình ý, chủ động hướng về mình. Duyên dễ thành.",
+ ty:"Hai người hợp nhau, tâm đầu ý hợp, chuyện tình thuận.",
+ thekhac:"Mình chủ động thì thành, nhưng đối phương còn e dè, cần kiên nhẫn.",
+ thesinh:"Mình cho đi nhiều hơn nhận lại, tình một phía hoặc mệt mỏi vì chiều chuộng.",
+ khac:"Có trắc trở, bất hòa hoặc người thứ ba chen vào. Chuyện khó thành, nên bình tĩnh."},
+{k:"gia",n:"Gia đạo",kw:["gia dinh","con cai","con ","cha","me","bo","anh em","nha minh","gia dao","bo me","ong ba"],
+ sinh:"Trong nhà êm ấm, người thân giúp đỡ, có tin vui.",
+ ty:"Gia đạo yên ổn, mọi người đồng lòng.",
+ thekhac:"Mình là trụ cột, lo được việc nhà nhưng vất vả.",
+ thesinh:"Hao tốn cho gia đình, phải lo toan nhiều cho người thân.",
+ khac:"Có bất hòa, lời qua tiếng lại, nên nhường nhịn để tránh to chuyện."},
+{k:"benh",n:"Sức khỏe",kw:["benh","suc khoe","om","dau","benh vien","phau thuat","khoi benh","chua","thuoc","kham"],
+ sinh:"Bệnh dễ khỏi, gặp thầy gặp thuốc.",
+ ty:"Sức khỏe ổn định, bệnh nhẹ, mau hồi phục.",
+ thekhac:"Bệnh chữa được nhưng cần thời gian và kiên trì điều trị.",
+ thesinh:"Hao tổn sức lực, bệnh kéo dài, cần nghỉ ngơi và đi khám kỹ.",
+ khac:"Bệnh có chiều nặng, không nên chủ quan, cần đi khám bác sĩ sớm."},
+{k:"thi",n:"Thi cử, học hành",kw:["thi","hoc","dau","rot","diem","bang","chung chi","tuyen sinh","bao ve","do an","luan van"],
+ sinh:"Thi đỗ, gặp đề thuận, có người chỉ dẫn.",
+ ty:"Kết quả khá, đúng sức mình.",
+ thekhac:"Đỗ được nếu chịu khó ôn, phải dồn sức cuối cùng.",
+ thesinh:"Tốn công sức mà kết quả chưa như ý, cần ôn kỹ hơn.",
+ khac:"Khó đỗ, dễ gặp đề khó hoặc sơ suất, nên chuẩn bị phương án dự phòng."},
+{k:"kien",n:"Kiện tụng, tranh chấp",kw:["kien","tranh chap","toa","phap ly","khieu nai","tranh cai","boi thuong","cong an"],
+ sinh:"Lý lẽ nghiêng về mình, có người đứng ra giúp, thắng.",
+ ty:"Hai bên ngang ngửa, nên hòa giải thì tốt nhất.",
+ thekhac:"Mình thắng thế nhưng tốn công theo đuổi.",
+ thesinh:"Tốn kém, mệt mỏi, có thắng cũng chẳng được bao nhiêu. Nên hòa.",
+ khac:"Bất lợi cho mình, dễ thua hoặc bị phạt. Tìm cách hòa giải sớm."},
+{k:"di",n:"Xuất hành, đi xa",kw:["di xa","xuat hanh","du lich","chuyen di","bay","ve que","cong tac","xuat ngoai","di lai","chuyen nha"],
+ sinh:"Đi được việc, dọc đường thuận lợi, có người đón giúp.",
+ ty:"Chuyến đi bình an, vui vẻ.",
+ thekhac:"Đi được nhưng vất vả, nên chuẩn bị kỹ.",
+ thesinh:"Đi hao tiền tốn sức, mục đích chưa chắc đạt.",
+ khac:"Dọc đường dễ gặp trở ngại, nên hoãn hoặc đổi ngày."},
+{k:"nha",n:"Nhà đất, xây dựng",kw:["nha dat","dat","xay nha","xay dung","sua nha","can ho","cong trinh","thi cong","phong thuy","mua nha","thue nha"],
+ sinh:"Nhà đất thuận, giấy tờ suôn sẻ, giá có lợi cho mình.",
+ ty:"Việc nhà đất bình ổn, tiến hành được.",
+ thekhac:"Làm được nhưng tốn công đôn đốc, giám sát chặt.",
+ thesinh:"Chi phí đội lên, phát sinh nhiều. Dự trù ngân sách rộng.",
+ khac:"Vướng pháp lý, tranh chấp hoặc thi công trục trặc. Kiểm tra kỹ trước khi làm."},
+{k:"mat",n:"Tìm đồ mất",kw:["mat","tim","that lac","roi","danh roi","bi trom","lac","tim lai"],
+ sinh:"Đồ tìm lại được, có người nhặt được và trả.",
+ ty:"Đồ còn ở gần, tìm kỹ sẽ thấy.",
+ thekhac:"Tìm được nhưng phải bỏ công lục lọi.",
+ thesinh:"Khó tìm, đồ đã chuyển đi xa.",
+ khac:"Khó lấy lại, có thể đã bị người lấy mất."},
+{k:"tin",n:"Chờ tin, chờ người",kw:["tin","doi","cho","ket qua","phan hoi","bao gio","khi nao","nguoi den","tra loi","duyet"],
+ sinh:"Tin tốt sẽ đến, người mong sẽ tới.",
+ ty:"Tin đến đúng hẹn, kết quả bình thường.",
+ thekhac:"Tin có nhưng chậm, phải chủ động hỏi.",
+ thesinh:"Tin đến muộn, mình phải đi tìm, chờ thì lâu.",
+ khac:"Tin xấu hoặc không có tin, người khó đến."},
+{k:"chung",n:"Việc chung",kw:[],
+ sinh:"Việc được người giúp, thuận lợi, có lợi cho mình.",
+ ty:"Việc suôn sẻ, có bạn bè đồng lòng.",
+ thekhac:"Việc thành nhưng phải tự bỏ công sức.",
+ thesinh:"Việc làm hao tổn, mình chịu thiệt.",
+ khac:"Việc có trở ngại, bất lợi, nên thận trọng."}
+];
+const CATMAP={};CATS.forEach(c=>CATMAP[c.k]=c);
+const unsign=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d");
+function detectCat(text){
+  const t=" "+unsign(text||"")+" ";let best="chung",bs=0;
+  CATS.forEach(c=>{let s=0;c.kw.forEach(w=>{if(t.includes(w))s+=w.length;});if(s>bs){bs=s;best=c.k;}});
+  return best;
+}
+const KET={sinh:"cuối cùng có lợi, được như ý",ty:"kết thúc êm đẹp, tạm ổn",thekhac:"có kết quả nhưng phải tự gắng sức",thesinh:"cuối việc hao tổn, thiệt về mình",khac:"cuối việc gặp trắc trở, không như mong muốn"};
+const QUA={sinh:"giữa chừng có người giúp",ty:"giữa chừng thuận",thekhac:"giữa chừng vất vả nhưng vượt được",thesinh:"giữa chừng tốn kém",khac:"giữa chừng gặp cản trở"};
+const CHI_HANH={Mộc:"Dần, Mão",Hỏa:"Tỵ, Ngọ",Thổ:"Thìn, Tuất, Sửu, Mùi",Kim:"Thân, Dậu",Thủy:"Hợi, Tý"};
+const genOf=e=>Object.keys(SINH).find(k=>SINH[k]===e);   // hành sinh ra e
+const ctrOf=e=>Object.keys(KHAC).find(k=>KHAC[k]===e);   // hành khắc e
+function consult(q,a){
+  const ck=q.cat&&q.cat!=="auto"?q.cat:detectCat(q.ask);const c=CATMAP[ck];
+  const D=TRI[a.dungT],T=TRI[a.theT];
+  const hoBest=[a.rH1,a.rH2].sort((x,y)=>y.sc-x.sc);
+  const qua=a.rH1.k===a.rH2.k?QUA[a.rH1.k]:QUA[hoBest[0].k]+", nhưng cũng có lúc "+QUA[hoBest[1].k].replace("giữa chừng ","");
+  const good=a.score>=1.5,bad=a.score<=-1.5;
+  // ứng kỳ: việc tốt ứng vào ngày/tháng hành sinh Thể; việc xấu ứng vào hành khắc Thể
+  const ungH=good||!bad?genOf(a.the):ctrOf(a.the);
+  const nDung=+a.dungT, speed=a.vs.sc>0?"nhanh, tính theo ngày":a.vs.sc<0?"chậm, tính theo tháng":"vừa, tính theo tuần";
+  const advice=good?"Nên tiến hành, chủ động nắm cơ hội.":bad?"Chưa nên làm. Nếu buộc phải làm thì chuẩn bị kỹ, có phương án lui.":"Có thể làm nhưng đi từng bước, quan sát thêm rồi quyết.";
+  return {c,ck,html:`
+    <p><span class="k">Loại việc:</span> <b>${c.n}</b>${q.cat==="auto"||!q.cat?" (nhận tự động từ câu hỏi)":""}</p>
+    <p><span class="k">Hiện tại:</span> ${c[a.rD.k]}</p>
+    <p><span class="k">Diễn tiến:</span> ${qua.charAt(0).toUpperCase()+qua.slice(1)}.</p>
+    <p><span class="k">Kết cục:</span> ${KET[a.rB.k].charAt(0).toUpperCase()+KET[a.rB.k].slice(1)}${a.vs.sc<0&&a.rB.sc>0?", tuy nhiên Thể đang suy nên cái lợi không lớn":""}${a.vs.sc>0&&a.rB.sc<0?", may là Thể đang mạnh nên chống đỡ được":""}.</p>
+    <p><span class="k">Tượng việc:</span> Việc ứng với quẻ Dụng ${D.n}: ${D.tuong.split(";").slice(0,2).join(";")}. Bản thân ứng với quẻ Thể ${T.n}.</p>
+    <p><span class="k">Ứng kỳ:</span> ứng vào ngày hoặc tháng ${CHI_HANH[ungH]} (hành ${ungH}), tốc độ ${speed}. Có thể ứng khoảng ${nDung} hoặc ${nDung+q.mv} ${a.vs.sc>0?"ngày":a.vs.sc<0?"tháng":"tuần"}.</p>
+    <p><span class="k">Lời khuyên:</span> <b class="${good?"good":bad?"bad":"neu"}">${advice}</b></p>`};
+}
+
 /* ============ LẬP QUẺ ============ */
 function timeInfo(dt){
   const lu=solar2lunar(dt.getDate(),dt.getMonth()+1,dt.getFullYear());
   const h=dt.getHours();
   return {lu,yc:yearChiNum(lu.y),hc:hourChiNum(h),dt};
 }
-function build(up,lo,mv,info,method,detail,ask){
+function build(up,lo,mv,info,method,detail,ask,cat){
   const lines=[...TRI[lo].l,...TRI[up].l];
   const hoLo=triFromLines([lines[1],lines[2],lines[3]]);
   const hoUp=triFromLines([lines[2],lines[3],lines[4]]);
   const bl=lines.slice(); bl[mv-1]=1-bl[mv-1];
   const bLo=triFromLines(bl.slice(0,3)), bUp=triFromLines(bl.slice(3));
-  return {up,lo,mv,hoUp,hoLo,bUp,bLo,method,detail,ask:ask||"",
+  return {up,lo,mv,hoUp,hoLo,bUp,bLo,method,detail,ask:ask||"",cat:cat||"auto",
     t:info.dt.getTime(),lu:info.lu,id:Date.now()+"" + Math.random().toString(36).slice(2,6)};
 }
 function analyse(q){
@@ -373,7 +490,7 @@ function analyse(q){
 
 /* ============ GIAO DIỆN ============ */
 const $=id=>document.getElementById(id);
-let method="time";
+let method="time",curCat="auto";
 function linesHTML(up,lo,mv,cls){
   const L=[...TRI[lo].l,...TRI[up].l];
   return `<div class="${cls||"lines"}">`+L.map((b,i)=>`<div class="ln ${b?"yang":"yin"}${mv===i+1?" mv":""}${i===2?" sep":""}">${b?"<i></i>":"<i></i><i></i>"}</div>`).join("")+"</div>";
@@ -394,6 +511,7 @@ function render(q,save){
   const chu=getHex(q.up,q.lo), bien=getHex(q.bUp,q.bLo), ho=getHex(q.hoUp,q.hoLo);
   const T=TRI[a.theT],D=TRI[a.dungT];
   const lvTxt=["Đại hung","Hung","Bình","Cát","Đại cát"];
+  const cs=consult(q,a);
   $("result").innerHTML=`<div class="fade">
   <div class="card">
     ${q.ask?`<div class="q">“${esc(q.ask)}”</div>`:""}
@@ -405,8 +523,13 @@ function render(q,save){
     <div class="meta">${fmtDate(q)}<br>${q.detail} · Động hào ${q.mv}</div>
   </div>
   <div class="card ana">
+    <h2>Luận theo câu hỏi</h2>
+    <div class="verdict"><div class="v ${a.cls}">${a.v}</div><div class="s">${esc(cs.c.n)}${q.ask?" · "+esc(q.ask):""}</div></div>
+    ${cs.html}
+  </div>
+  <div class="card ana">
     <h2>Luận Thể – Dụng</h2>
-    <div class="verdict"><div class="v ${a.cls}">${a.v}</div><div class="s">Điểm tổng hợp ${a.score>0?"+":""}${a.score.toFixed(1)}</div></div>
+    <div class="verdict" style="padding:8px"><div class="v ${a.cls}" style="font-size:18px">${a.v}</div><div class="s">Điểm tổng hợp ${a.score>0?"+":""}${a.score.toFixed(1)}</div></div>
     <p><span class="k">Thể</span> là quẻ ${T.s} <b>${T.n}</b> (${T.h}), quẻ không có hào động, tượng trưng cho bản thân người hỏi.
        <span class="k">Dụng</span> là quẻ ${D.s} <b>${D.n}</b> (${D.h}), chứa hào động, tượng trưng cho sự việc.</p>
     <p><span class="k">Thời lệnh:</span> tháng ${q.lu.m} âm lịch thuộc ${a.season}, Thể ${a.the} ở thế <b class="${a.vs.c}">${a.vs.t}</b>${a.vs.sc>0?" (có sức, gặp việc dễ chống đỡ)":a.vs.sc<0?" (yếu, nên thận trọng)":" (bình thường)"}.</p>
@@ -467,7 +590,7 @@ function cast(){
     const r=()=>1+Math.floor(Math.random()*64);const a=r(),b=r();
     up=mod(a,8);lo=mod(b,8);mv=mod(a+b+info.hc,6);detail=`Ngẫu nhiên ${a} / ${b} + giờ ${CHI[info.hc-1]}`;
   }
-  render(build(up,lo,mv,info,method,detail,ask),true);
+  render(build(up,lo,mv,info,method,detail,ask,curCat),true);
 }
 
 /* ============ TRANG KHÁC ============ */
@@ -500,6 +623,9 @@ $("methods").onclick=e=>{const b=e.target.closest(".mbtn");if(!b)return;
   ["time","two","three","word","pick","rand"].forEach(m=>$("f-"+m).hidden=m!==method);
   $("addHourWrap").hidden=!(method==="two"||method==="word");};
 $("go").onclick=cast;
+$("cats").innerHTML='<button class="chip on" data-c="auto">Tự nhận</button>'+CATS.map(c=>`<button class="chip" data-c="${c.k}">${c.n}</button>`).join("");
+$("cats").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;curCat=b.dataset.c;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));};
+$("ask").oninput=()=>{if(curCat!=="auto")return;const k=detectCat($("ask").value);document.querySelector('.chip[data-c="auto"]').textContent=$("ask").value.trim()?"Tự nhận: "+CATMAP[k].n:"Tự nhận";};
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p));
